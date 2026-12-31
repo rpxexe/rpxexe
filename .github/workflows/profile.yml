@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Cards, stats and languages
+      - name: Cards, stats, languages and project lists
         run: |
           pip install --quiet fonttools brotli pillow
           python scripts/build.py live
@@ -48,3 +48,12 @@ jobs:
           keep_history: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # After the pictures, so the page never links to a card that is not there yet.
+      - name: Update the project lists in the README
+        run: |
+          git diff --quiet README.md && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update the project lists" README.md
+          git push

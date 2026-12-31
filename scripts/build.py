@@ -1,7 +1,7 @@
 """Builds every picture in the profile README.
 
     python scripts/build.py static   hero, buttons, headings, toolbox, footer -> assets/
-    python scripts/build.py live     project cards, stats, languages          -> dist/
+    python scripts/build.py live     project cards, stats, languages          -> dist/, and the project lists in README.md
 
 Needs pillow, fonttools and brotli. `live` reads GitHub, with GITHUB_TOKEN when it is set.
 The look follows github.com/yappologistic, with art from BloodLust (see assets/art/NOTICE.md).
@@ -12,6 +12,7 @@ import io
 import json
 import math
 import os
+import re
 import sys
 import urllib.request
 from functools import lru_cache
@@ -35,8 +36,8 @@ HERO_LEDE = ["SaaS products, LLM agents and native Windows", "tools. TypeScript 
 BUTTONS = [("projects", "Browse projects", True), ("portfolio", "Portfolio", False),
            ("linkedin", "LinkedIn", False), ("email", "Email", False)]
 HEADINGS = [
-    ("featured", "Featured projects", "The newest one, and seven more worth a look."),
-    ("more", "More from the workshop", "Messaging, mobile apps and daily reports."),
+    ("featured", "Featured projects", "Things I have built and still work on."),
+    ("more", "More from the workshop", "Smaller apps and tools."),
     ("toolbox", "Toolbox", "What these are built with."),
     ("activity", "Activity", "Refreshed every day by a GitHub Action."),
 ]
@@ -50,6 +51,7 @@ FOOTER_SIDES = [("Open to", ["Full-stack and AI-powered", "SaaS projects"]),
                 ("Write to me", ["111rishwakarma@gmail.com", "Mumbai, India"])]
 
 # repo, name on the card, description, tags. Pictures are assets/shots/<repo>.webp.
+# A project whose repo is not public is left out, and comes back when it is public again.
 NEWEST = ("bloodshare", "Bloodshare", "A native remote desktop for Windows, end-to-end encrypted, with a server "
           "you host yourself.", ["Rust", "Blood", "Windows"])
 FEATURED = [
@@ -444,7 +446,9 @@ def read_github():
     if os.environ.get("GITHUB_TOKEN"):  # GraphQL refuses anonymous calls
         found = github("/graphql", f'{{user(login:"{USER}"){{contributionsCollection{{contributionCalendar{{totalContributions}}}}}}}}')
         year = found["data"]["user"]["contributionsCollection"]["contributionCalendar"]["totalContributions"]
-    return dict(stars={r["name"]: r["stargazers_count"] for r in own}, repos=len(own), languages=languages, year=year,
+    public = {r["name"] for r in repos if not r["private"]}
+    assert public, "GitHub listed no public repos, so every project would be hidden"
+    return dict(public=public, stars={r["name"]: r["stargazers_count"] for r in own}, repos=len(own), languages=languages, year=year,
                 followers=github(f"/users/{USER}")["followers"])
 
 
@@ -557,15 +561,49 @@ def languages(c, data):
 {text('sans', note, HALF / 2, 63, 14.5, c['faint'], 'middle')}{rows}""")
 
 
+def shown(public):
+    """[(kind of card, its projects)], with only the projects whose repo is public."""
+    return [(kind, [item for item in items if item[0] in public])
+            for kind, items in (("newest", [NEWEST]), ("card", FEATURED), ("mini", MORE))]
+
+
+def readme(page, public):
+    """The page with its project lists written again between their markers."""
+    raw = f"https://raw.githubusercontent.com/{USER}/{USER}/output/"
+
+    def themed(base, alt, w):
+        return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{base}-dark.svg">'
+                f'<img src="{base}-light.svg" alt="{escape(alt)}" width="{w}"></picture>')
+
+    rows = {}
+    for kind, items in shown(public):
+        wide = kind == "newest"
+        links = [f'<a href="https://github.com/{USER}/{repo}">'
+                 + themed(raw + (kind if wide else f"{kind}-{repo}"), f"{name}: {about}", W if wide else HALF) + "</a>"
+                 for repo, name, about, _ in items]
+        rows[kind] = ["&nbsp;".join(links[i:i + 2]) for i in range(0, len(links), 2)]
+    for slug, blocks in (("featured", rows["newest"] + rows["card"]), ("more", rows["mini"])):
+        title = next(title for key, title, _ in HEADINGS if key == slug)
+        if blocks:
+            blocks = [themed(f"assets/h-{slug}", title, W), *blocks, "<br>"]
+        start, end = f"<!-- {slug} -->", f"<!-- /{slug} -->"
+        page, found = re.subn(f"{start}.*?{end}", lambda _: "\n\n".join([start, *blocks, end]), page, flags=re.S)
+        assert found == 1, f"README.md needs one {start} ... {end}"
+    return page
+
+
 def live():
     data = read_github()
-    count = data["stars"].get
+    page = ROOT / "README.md"
+    page.write_text(readme(page.read_text(encoding="utf-8"), data["public"]), encoding="utf-8", newline="\n")
     for theme, c in THEMES.items():
-        yield f"newest-{theme}.svg", newest(c, *NEWEST, count(NEWEST[0], 0))
-        for item in FEATURED:
-            yield f"card-{item[0]}-{theme}.svg", card(c, *item, count(item[0], 0))
-        for item in MORE:
-            yield f"mini-{item[0]}-{theme}.svg", card(c, *item, count(item[0], 0), shot=False)
+        for kind, items in shown(data["public"]):
+            for item in items:
+                stars = data["stars"].get(item[0], 0)
+                if kind == "newest":
+                    yield f"newest-{theme}.svg", newest(c, *item, stars)
+                else:
+                    yield f"{kind}-{item[0]}-{theme}.svg", card(c, *item, stars, shot=kind == "card")
         yield f"stats-{theme}.svg", stats(c, data)
         yield f"languages-{theme}.svg", languages(c, data)
 
@@ -576,6 +614,15 @@ def check():
     shares = top_languages({"a": 50, "b": 20, "c": 10, "d": 10, "e": 5, "f": 5})
     assert shares[-1] == ("Other", .05) and abs(sum(s for _, s in shares) - 1) < 1e-9
     assert top_languages({}) == []
+    empty = "a<!-- featured --><!-- /featured -->b<!-- more --><!-- /more -->c"
+    everything = {item[0] for item in [NEWEST, *FEATURED, *MORE]}
+    full = readme(empty, everything)
+    assert all(f"/{USER}/{repo}\"" in full for repo in everything)
+    assert readme(full, everything) == full
+    hidden = FEATURED[0][0]
+    assert f"/{USER}/{hidden}\"" not in readme(full, everything - {hidden})
+    assert readme(readme(full, everything - {hidden}), everything) == full
+    assert "<a " not in readme(full, set()) and "h-more" not in readme(full, set())
 
 
 if __name__ == "__main__":

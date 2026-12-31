@@ -6,6 +6,8 @@
 
 <br>
 
+<!-- featured -->
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-featured-dark.svg"><img src="assets/h-featured-light.svg" alt="Featured projects" width="828"></picture>
 
 <a href="https://github.com/rpxexe/bloodshare"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rpxexe/rpxexe/output/newest-dark.svg"><img src="https://raw.githubusercontent.com/rpxexe/rpxexe/output/newest-light.svg" alt="Bloodshare: A native remote desktop for Windows, end-to-end encrypted, with a server you host yourself." width="828"></picture></a>
@@ -20,6 +22,10 @@
 
 <br>
 
+<!-- /featured -->
+
+<!-- more -->
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-more-dark.svg"><img src="assets/h-more-light.svg" alt="More from the workshop" width="828"></picture>
 
 <a href="https://github.com/rpxexe/Arcwire"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rpxexe/rpxexe/output/mini-Arcwire-dark.svg"><img src="https://raw.githubusercontent.com/rpxexe/rpxexe/output/mini-Arcwire-light.svg" alt="Arcwire: A Windows messenger for local networks that works fully offline." width="411"></picture></a>&nbsp;<a href="https://github.com/rpxexe/CompareProject-app"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rpxexe/rpxexe/output/mini-CompareProject-app-dark.svg"><img src="https://raw.githubusercontent.com/rpxexe/rpxexe/output/mini-CompareProject-app-light.svg" alt="CompareProjects: A real-estate app for India: discover, compare and post properties." width="411"></picture></a>
@@ -27,6 +33,8 @@
 <a href="https://github.com/rpxexe/upnotify"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rpxexe/rpxexe/output/mini-upnotify-dark.svg"><img src="https://raw.githubusercontent.com/rpxexe/rpxexe/output/mini-upnotify-light.svg" alt="Upnotify: Daily work logs and GitHub pushes, turned into end-of-day reports." width="411"></picture></a>&nbsp;<a href="https://github.com/rpxexe/kalaconnect"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rpxexe/rpxexe/output/mini-kalaconnect-dark.svg"><img src="https://raw.githubusercontent.com/rpxexe/rpxexe/output/mini-kalaconnect-light.svg" alt="KalaConnect: A marketplace where artisans and self-help groups show and sell their craft." width="411"></picture></a>
 
 <br>
+
+<!-- /more -->
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-toolbox-dark.svg"><img src="assets/h-toolbox-light.svg" alt="Toolbox" width="828"></picture>
 
