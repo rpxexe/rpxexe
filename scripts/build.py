@@ -35,8 +35,8 @@ HERO_LEDE = ["SaaS products, LLM agents and native Windows", "tools. TypeScript 
 BUTTONS = [("projects", "Browse projects", True), ("portfolio", "Portfolio", False),
            ("linkedin", "LinkedIn", False), ("email", "Email", False)]
 HEADINGS = [
-    ("featured", "Featured projects", "The newest one, and six more worth a look."),
-    ("more", "More from the workshop", "Storage, messaging, mobile apps and developer tools."),
+    ("featured", "Featured projects", "The newest one, and eight more worth a look."),
+    ("more", "More from the workshop", "Messaging, mobile apps and developer tools."),
     ("toolbox", "Toolbox", "What these are built with."),
     ("activity", "Activity", "Refreshed every day by a GitHub Action."),
 ]
@@ -65,10 +65,12 @@ FEATURED = [
      ["Next.js", "Express", "PostgreSQL"]),
     ("Task-Management-Tool", "TaskPulse", "A task manager with live analytics, on desktop and mobile.",
      ["Next.js", "Prisma", "PostgreSQL"]),
-]
-MORE = [
     ("BuckIt", "BuckIt", "Multi-tenant, S3-compatible storage with its own streaming gateway.",
      ["TypeScript", "Fastify", "Next.js"]),
+    ("brainflow", "BrainFlow", "A visual builder for AI workflows: connect triggers, models and apps on a canvas.",
+     ["Next.js", "React Flow", "Inngest"]),
+]
+MORE = [
     ("Arcwire", "Arcwire", "A Windows messenger for local networks that works fully offline.",
      ["Electron", "React", "SQLite"]),
     ("CompareProject-app", "CompareProjects", "A real-estate app for India: discover, compare and post properties.",
