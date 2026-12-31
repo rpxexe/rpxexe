@@ -42,6 +42,6 @@
 
 <br>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img src="assets/footer-light.svg" alt="Thanks for stopping by." width="828"></picture>
+<a href="mailto:111rishwakarma@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img src="assets/footer-light.svg" alt="Let's build something. Open to full-stack and AI-powered SaaS projects. Write to 111rishwakarma@gmail.com" width="828"></picture></a>
 
 </div>

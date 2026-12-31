@@ -45,7 +45,9 @@ TOOLBOX = [
     ("frameworks", "Frameworks", ["Next.js", "React", "Node.js", "Express", "Tailwind", "Prisma"]),
     ("systems", "Data and cloud", ["PostgreSQL", "MongoDB", "MySQL", "AWS", "Vercel", "Docker"]),
 ]
-FOOTER = "Thanks for stopping by."
+FOOTER = "Let's build something."
+FOOTER_SIDES = [("Open to", ["Full-stack and AI-powered", "SaaS projects"]),
+                ("Write to me", ["111rishwakarma@gmail.com", "Mumbai, India"])]
 
 # repo, name on the card, description, tags. Pictures are assets/shots/<repo>.webp.
 NEWEST = ("bloodshare", "Bloodshare", "A native remote desktop for Windows, end-to-end encrypted, with a server "
@@ -164,8 +166,8 @@ def style(used, more=""):
 
 
 def text(font, words, x, y, size, fill, anchor="start", delay=None):
-    if font == "caps" and anchor == "middle":
-        x += CAPS_GAP * size / 2  # the gap after the last letter counts as width
+    if font == "caps":  # the gap after the last letter counts as width
+        x += CAPS_GAP * size * {"start": 0, "middle": .5, "end": 1}[anchor]
     rise = "" if delay is None else f' style="animation-delay:{delay:.2f}s"'
     return (f'<text class="{font}{" rise" if rise else ""}"{rise} x="{x:.1f}" y="{y:.1f}" font-size="{size}" '
             f'text-anchor="{anchor}" fill="{fill}">{escape(words)}</text>')
@@ -375,25 +377,33 @@ def toolbox(c, title, items):
 
 
 def footer(c):
+    """A rose window that turns like a wheel, half sunk behind the frame, with a word on each side."""
     h, size, foot = 312, 452, 298
     stones = art("rose-stones")
     grey = ImageOps.autocontrast(stones.convert("L"), cutoff=(1, .2))
     glow = ImageOps.colorize(grey, "#2c0305", "#ff7a66", mid="#a90e10")
     glow.putalpha(stones.getchannel("A"))
     inner = size * 720 / 820
-    panes = blank(size, size)
-    put(panes, sized(glow, inner, inner), (size - inner) / 2, (size - inner) / 2)
-    upper = (0, 0, size * 2, size)
     x, y = (W - size) / 2, foot - size / 2
     eye, rim = size * 48 / 340, size * 135 / 340
-    css = ".wake{animation:wake 5s ease-in-out infinite alternate}@keyframes wake{0%{opacity:.55}to{opacity:1}}"
-    return svg(W, h, FOOTER, f"""<defs>{style({'black': FOOTER}, css + NARROW)}
-<radialGradient id="halo" gradientUnits="userSpaceOnUse" cx="{W / 2}" cy="{h}" r="400"><stop stop-color="#e02a1c" stop-opacity="{c['halo']}"/><stop offset="1" stop-color="#e02a1c" stop-opacity="0"/></radialGradient></defs>
+    css = (".wake{animation:wake 5s ease-in-out infinite alternate}@keyframes wake{0%{opacity:.55}to{opacity:1}}"
+           f".turn{{transform-origin:{W / 2}px {foot}px;animation:turn 90s linear infinite}}"
+           "@keyframes turn{to{transform:rotate(360deg)}}")
+    sides = ""
+    for i, (head, rows) in enumerate(FOOTER_SIDES):
+        at, anchor = (W - 40, "end") if i else (40, "start")
+        sides += text("caps", head, at, 112, 17, c["title"], anchor, .1 + i * .1)
+        sides += "".join(text("sans", row, at, 138 + n * 23, 17, c["soft"], anchor, .2 + i * .1) for n, row in enumerate(rows))
+    words = [word for head, rows in FOOTER_SIDES for word in (head, *rows)]
+    used = {"black": FOOTER, "caps": "".join(head for head, _ in FOOTER_SIDES), "sans": "".join(words)}
+    return svg(W, h, f"{FOOTER} {', '.join(words)}", f"""<defs>{style(used, css + NARROW)}
+<radialGradient id="halo" gradientUnits="userSpaceOnUse" cx="{W / 2}" cy="{h}" r="400"><stop stop-color="#e02a1c" stop-opacity="{c['halo']}"/><stop offset="1" stop-color="#e02a1c" stop-opacity="0"/></radialGradient>
+<clipPath id="above"><rect width="{W}" height="{foot}"/></clipPath></defs>
 {ground(c, 12, 12, W - 24, h - 25)}<rect class="wake" x="12" y="12" width="{W - 24}" height="{h - 25}" fill="url(#halo)"/>
 <path d="M{W / 2 - rim:.1f} {foot}a{rim:.1f} {rim:.1f} 0 0 1 {rim * 2:.1f} 0h{eye - rim:.1f}a{eye:.1f} {eye:.1f} 0 0 0-{eye * 2:.1f} 0z" fill="#1c0304"/>
-<g class="wake">{picture(panes.crop(upper), x, y, size, size / 2, 78)}</g>
-{picture(sized(art('rose-tracery'), size, size).crop(upper), x, y, size, size / 2, 78)}{panel(W, h)}
-<g class="w">{text('black', FOOTER, W / 2, 56, 34, c['title'], 'middle')}</g>
+<g clip-path="url(#above)"><g class="turn"><g class="wake">{picture(sized(glow, inner, inner), (W - inner) / 2, foot - inner / 2, inner, inner, 74)}</g>
+{picture(sized(art('rose-tracery'), size, size), x, y, size, size, 74)}</g></g>{panel(W, h)}
+<g class="w">{text('black', FOOTER, W / 2, 56, 34, c['title'], 'middle')}{sides}</g>
 <g class="n">{text('black', FOOTER, W / 2, 62, 52, c['title'], 'middle')}</g>""")
 
 
