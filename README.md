@@ -44,6 +44,4 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img src="assets/footer-light.svg" alt="Thanks for stopping by." width="828"></picture>
 
-<sub>Theme after <a href="https://github.com/yappologistic">yappologistic</a>, with art from <a href="https://github.com/yappologistic/BloodLust">BloodLust</a> (GPL-3.0)</sub>
-
 </div>
